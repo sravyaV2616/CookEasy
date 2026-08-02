@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CookEasy - Recipe Platform</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f9; color: #2d3436; }
+        
+        header { background: linear-gradient(135deg, #ff6b6b, #ee5253); color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        
+        nav { background: #2d3436; display: flex; justify-content: center; gap: 8px; padding: 10px; }
+        nav a { color: #dfe6e9; text-decoration: none; font-weight: 600; padding: 8px 18px; border-radius: 6px; transition: 0.2s; }
+        nav a:hover, nav a.active { background: #ff6b6b; color: white; }
+        
+        main { max-width: 1100px; margin: 25px auto; padding: 0 15px; }
+        .page-section { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        button { background-color: #ff6b6b; color: white; border: none; padding: 10px 18px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        button:hover { background-color: #ee5253; }
+        
+        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 15px; }
+        .recipe-card { border: 1px solid #e0e0e0; border-radius: 10px; background: #fff; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: transform 0.2s; }
+        .recipe-card:hover { transform: translateY(-3px); }
+        .recipe-img { width: 100%; height: 180px; object-fit: cover; cursor: pointer; }
+        .card-body { padding: 15px; flex-grow: 1; }
+        .recipe-card h3 { margin: 0 0 6px 0; color: #2d3436; cursor: pointer; }
+        .recipe-card h3:hover { color: #ff6b6b; }
+        .badge { background: #ffeaa7; color: #d63031; padding: 4px 10px; border-radius: 12px; font-size: 0.8em; font-weight: bold; display: inline-block; margin-bottom: 8px; }
+        
+        .card-actions { padding: 12px 15px; background: #fafafa; border-top: 1px solid #eee; display: flex; gap: 8px; }
+        .delete-btn { background-color: #d63031; flex: 1; }
+        .delete-btn:hover { background-color: #c0392b; }
+        .fav-btn { background-color: #fdcb6e; color: #2d3436; flex: 1; }
+        
+        /* Modal Popup Details */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative; }
+        .close-btn { position: absolute; right: 15px; top: 15px; font-size: 1.5rem; cursor: pointer; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>🍳 CookEasy</h1>
+            <small>Your Recipe & Culinary Hub</small>
+        </div>
+        <div id="user-profile-header">
+            <span id="user-greeting">Welcome, Guest</span>
+        </div>
+    </header>
+
+    <nav>
+        <a href="#" onclick="showPage('home')" id="nav-home" class="active">HOME</a>
+        <a href="#" onclick="showPage('recipes')" id="nav-recipes">ALL RECIPES</a>
+        <a href="#" onclick="showPage('search')" id="nav-search">SEARCH</a>
+        <a href="#" onclick="showPage('favorites')" id="nav-favorites">FAVORITES ⭐</a>
+        <a href="#" onclick="showPage('login')" id="nav-login">ACCOUNT</a>
+    </nav>
+
+    <main>
+        <!-- HOME PAGE: Add Recipe -->
+        <section id="page-home" class="page-section">
+            <h2>Add New Recipe</h2>
+            <form id="add-recipe-form">
+                <div class="form-group">
+                    <label>Recipe Name</label>
+                    <input type="text" id="name" placeholder="e.g. Creamy Fettuccine Alfredo" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="category" required>
+                        <option value="">-- Select Category --</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Indian">Indian</option>
+                        <option value="Mexican">Mexican</option>
+                        <option value="Vegetarian">Vegetarian</option>
+                        <option value="Non-Vegetarian">Non-Vegetarian</option>
+                        <option value="Dessert">Dessert</option>
+                        <option value="Snacks">Snacks</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Image URL (Optional)</label>
+                    <input type="url" id="imageUrl" placeholder="https://images.unsplash.com/photo-...">
+                </div>
+                <div class="form-group">
+                    <label>Ingredients</label>
+                    <textarea id="ingredients" placeholder="Comma-separated ingredients..." required minlength="5" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Instructions</label>
+                    <textarea id="instructions" placeholder="Step-by-step preparation..." required minlength="10" rows="4"></textarea>
+                </div>
+                <button type="submit">Save Recipe</button>
+            </form>
+        </section>
+
+        <!-- RECIPES PAGE -->
+        <section id="page-recipes" class="page-section hidden">
+            <h2>Explore Recipes</h2>
+            <div id="recipe-container" class="recipe-grid">Loading...</div>
+        </section>
+
+        <!-- SEARCH PAGE -->
+        <section id="page-search" class="page-section hidden">
+            <h2>Live Recipe Search</h2>
+            <input type="text" id="search-input" placeholder="Type dish name, category, or ingredients..." onkeyup="filterRecipes()">
+            <div id="search-results-container" class="recipe-grid"></div>
+        </section>
+
+        <!-- FAVORITES PAGE -->
+        <section id="page-favorites" class="page-section hidden">
+            <h2>Your Saved Favorites</h2>
+            <div id="favorites-container" class="recipe-grid">No favorites saved yet.</div>
+        </section>
+
+        <!-- ACCOUNT PAGE -->
+        <section id="page-login" class="page-section hidden">
+            <div id="login-box">
+                <h2>User Login</h2>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-user" placeholder="Enter username">
+                </div>
+                <button onclick="handleLogin()">Login</button>
+            </div>
+            <div id="dashboard-box" class="hidden">
+                <h2>User Dashboard</h2>
+                <p>Welcome back, <b id="user-display"></b>!</p>
+                <button onclick="handleLogout()" style="background-color: #6c757d;">Logout</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Dialog for Detailed View -->
+    <div id="detail-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <img id="modal-img" src="" style="width:100%; height:220px; object-fit:cover; border-radius:8px; margin-bottom:15px;">
+            <h2 id="modal-title" style="margin:0 0 10px 0; color:#ff6b6b;"></h2>
+            <span id="modal-category" class="badge"></span>
+            <h4 style="margin:15px 0 5px 0;">Ingredients:</h4>
+            <p id="modal-ingredients" style="color:#555; white-space:pre-line;"></p>
+            <h4 style="margin:15px 0 5px 0;">Instructions:</h4>
+            <p id="modal-instructions" style="color:#555; white-space:pre-line;"></p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/recipes';
+        let allRecipes = [];
+        let favoritesList = JSON.parse(localStorage.getItem('cookeasy_favs')) || [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkUserSession();
+            fetchRecipes();
+
+            document.getElementById('add-recipe-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const newRecipe = {
+                    name: document.getElementById('name').value.trim(),
+                    category: document.getElementById('category').value,
+                    imageUrl: document.getElementById('imageUrl').value.trim() || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80',
+                    ingredients: document.getElementById('ingredients').value.trim(),
+                    instructions: document.getElementById('instructions').value.trim()
+                };
+
+                fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newRecipe)
+                })
+                .then(res => {
+                    if (res.ok) {
+                        document.getElementById('add-recipe-form').reset();
+                        fetchRecipes();
+                        alert('Recipe published!');
+                        showPage('recipes');
+                    }
+                });
+            });
+        });
+
+        function fetchRecipes() {
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    allRecipes = data;
+                    renderRecipes(allRecipes, 'recipe-container');
+                });
+        }
+
+        function renderRecipes(list, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = '<p>No recipes found.</p>';
+                return;
+            }
+
+            list.forEach(recipe => {
+                const recipeId = recipe.id || recipe.recipeId;
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+
+                card.innerHTML = `
+                    <img src="${recipe.imageUrl}" class="recipe-img" onclick="openModal(${recipeId})">
+                    <div class="card-body">
+                        <h3 onclick="openModal(${recipeId})">${recipe.name}</h3>
+                        <span class="badge">${recipe.category}</span>
+                        <p style="color:#666; font-size:0.9em;"><b>Ingredients:</b> ${recipe.ingredients.substring(0, 60)}...</p>
+                    </div>
+                `;
+
+                const actionDiv = document.createElement('div');
+                actionDiv.className = 'card-actions';
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.onclick = () => deleteRecipe(recipeId);
+
+                const favBtn = document.createElement('button');
+                favBtn.className = 'fav-btn';
+                favBtn.textContent = '⭐ Save';
+                favBtn.onclick = () => toggleFavorite(recipe);
+
+                actionDiv.appendChild(deleteBtn);
+                actionDiv.appendChild(favBtn);
+                card.appendChild(actionDiv);
+
+                container.appendChild(card);
+            });
+        }
+
+        function deleteRecipe(id) {
+            if (confirm('Delete this recipe permanently?')) {
+                fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+                    .then(res => {
+                        if (res.ok) {
+                            fetchRecipes();
+                        } else {
+                            alert('Delete error. Refresh and try again.');
+                        }
+                    });
+            }
+        }
+
+        function openModal(id) {
+            const r = allRecipes.find(item => (item.id || item.recipeId) === id);
+            if (!r) return;
+
+            document.getElementById('modal-img').src = r.imageUrl;
+            document.getElementById('modal-title').textContent = r.name;
+            document.getElementById('modal-category').textContent = r.category;
+            document.getElementById('modal-ingredients').textContent = r.ingredients;
+            document.getElementById('modal-instructions').textContent = r.instructions;
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function filterRecipes() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = allRecipes.filter(r => 
+                r.name.toLowerCase().includes(query) || 
+                r.category.toLowerCase().includes(query) ||
+                r.ingredients.toLowerCase().includes(query)
+            );
+            renderRecipes(filtered, 'search-results-container');
+        }
+
+        function toggleFavorite(recipe) {
+            if (!favoritesList.some(f => f.name === recipe.name)) {
+                favoritesList.push(recipe);
+                localStorage.setItem('cookeasy_favs', JSON.stringify(favoritesList));
+                alert(`${recipe.name} saved to Favorites!`);
+            } else {
+                alert('Already saved in Favorites!');
+            }
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            document.getElementById(`nav-${pageId}`).classList.add('active');
+
+            if (pageId === 'favorites') renderRecipes(favoritesList, 'favorites-container');
+        }
+
+        function checkUserSession() {
+            const user = localStorage.getItem('cookeasy_user');
+            if (user) {
+                document.getElementById('user-greeting').textContent = `Welcome, ${user}!`;
+                document.getElementById('user-display').textContent = user;
+                document.getElementById('login-box').classList.add('hidden');
+                document.getElementById('dashboard-box').classList.remove('hidden');
+            }
+        }
+
+        function handleLogin() {
+            const name = document.getElementById('login-user').value.trim();
+            if (name) {
+                localStorage.setItem('cookeasy_user', name);
+                checkUserSession();
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('cookeasy_user');
+            document.getElementById('user-greeting').textContent = 'Welcome, Guest';
+            document.getElementById('login-box').classList.remove('hidden');
+            document.getElementById('dashboard-box').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
